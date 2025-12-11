@@ -33,7 +33,7 @@
 
 ## プロジェクト概要
 
-**[PROJECT_NAME]**は、YouTube チャンネル運営者向けの AI 支援 SaaS プラットフォームです。
+**[PROJECT_NAME]**は、[PROJECT_DESCRIPTION]です。
 
 - **主要機能**: [機能一覧](documents/architecture/feature-list.md)を参照
 - **技術スタック**: [技術スタック](documents/architecture/tech-stack.md)を参照
