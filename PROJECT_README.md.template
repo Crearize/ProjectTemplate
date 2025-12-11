@@ -1,0 +1,199 @@
+# [PROJECT_NAME]
+
+[![Java](https://img.shields.io/badge/Java-21-blue.svg)](https://www.java.com)
+[![Spring Boot](https://img.shields.io/badge/Spring_Boot-3.5.5-brightgreen.svg)](https://spring.io/projects/spring-boot)
+[![Next.js](https://img.shields.io/badge/Next.js-14-black.svg?logo=next.js)](https://nextjs.org)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.x-blue.svg?logo=typescript)](https://www.typescriptlang.org/)
+
+## 概要
+
+**[PROJECT_NAME]** は、[PROJECT_DESCRIPTION]です。
+
+## 主な機能
+
+- （機能1の説明）
+- （機能2の説明）
+- （機能3の説明）
+
+詳細は [機能一覧](documents/architecture/feature-list.md) を参照してください。
+
+## 技術スタック
+
+詳細は [技術スタック](documents/architecture/tech-stack.md) を参照してください。
+
+## クイックスタート
+
+```bash
+# リポジトリクローン
+git clone https://github.com/[YOUR_GITHUB_REPO].git
+cd [PROJECT_REPO_NAME]
+
+# 開発環境起動
+docker-compose up -d                      # PostgreSQL起動
+cd backend && ./gradlew bootRun          # バックエンド起動（別ターミナル）
+cd frontend && pnpm install && pnpm dev  # フロントエンド起動（別ターミナル）
+```
+
+**アクセスURL:**
+- フロントエンド: http://localhost:3000
+- バックエンドAPI: http://localhost:8080/api
+- Swagger UI: http://localhost:8080/swagger-ui.html
+
+詳細な環境構築手順は [開発環境セットアップ](documents/development/development-policy.md#開発環境セットアップ) を参照してください。
+
+## プロジェクト構造
+
+```
+[PROJECT_REPO_NAME]/
+├── backend/                 # Spring Bootバックエンド
+│   ├── src/
+│   │   ├── main/
+│   │   │   ├── java/       # Javaソースコード
+│   │   │   └── resources/  # 設定ファイル
+│   │   └── test/           # テストコード
+│   ├── build.gradle        # Gradle設定
+│   └── gradlew            # Gradle Wrapper
+├── frontend/               # Next.jsフロントエンド
+│   ├── app/               # App Router
+│   ├── components/        # Reactコンポーネント
+│   ├── lib/               # ユーティリティ
+│   └── package.json       # npm設定
+├── documents/              # プロジェクトドキュメント
+│   ├── architecture/       # アーキテクチャ設計
+│   ├── development/        # 開発ガイド・規約
+│   ├── features/           # 機能仕様書
+│   └── templates/          # ドキュメントテンプレート
+├── .github/
+│   └── workflows/          # GitHub Actions
+│       ├── claude-code-review.yml  # PR自動レビュー
+│       └── claude.yml              # @claude メンション対応
+├── .claude/                # Claude Code設定
+├── docker-compose.yml      # Docker設定
+├── CLAUDE.md              # AI開発ガイド
+└── README.md              # このファイル
+```
+
+## AI駆動開発
+
+本プロジェクトはAI駆動開発を採用しています。
+
+### Claude Code統合
+
+- **自動PRレビュー**: PRが作成されると、Claude Codeが自動的にコードレビューを実施
+- **@claude メンション**: Issue/PRで `@claude` をメンションすると、AIアシスタントが対応
+- **開発ガイド**: [CLAUDE.md](CLAUDE.md) にAI開発者向けの詳細なガイドを用意
+
+### 開発方針
+
+- **人間の役割**: 要件定義、設計判断、最終レビュー
+- **AIの役割**: コード実装、テスト作成、ドキュメント生成
+- **原則**: ドキュメント駆動 - 実装前に必ず仕様書を作成
+
+詳細は [AI駆動開発の方針](documents/development/development-policy.md#1-ai駆動開発の方針) を参照してください。
+
+## ドキュメント
+
+### アーキテクチャ設計
+- [システムアーキテクチャ](documents/architecture/system-architecture.md) - システム構成図と設計方針
+- [機能一覧](documents/architecture/feature-list.md) - 全機能の一覧とフェーズ分け
+- [技術スタック](documents/architecture/tech-stack.md) - 使用技術の詳細
+- [データベース設計](documents/architecture/database-design.md) - ER図とテーブル定義
+- [インフラ構成](documents/architecture/infrastructure-design.md) - インフラ設計
+- [ユースケース](documents/architecture/use-cases.md) - ペルソナ別のユーザーシナリオ
+
+### 開発ガイド
+- [開発ガイドライン](documents/development/development-policy.md) - 開発方針と規約
+- [コーディング規約](documents/development/coding-rules/) - フロントエンド/バックエンド規約
+- [エラーコード一覧](documents/development/error-codes.md) - エラーコード体系
+- [AI指示チェックリスト](documents/development/ai-instruction-checklist.md) - ドキュメント更新時の確認事項
+
+### 機能仕様
+- [機能仕様書一覧](documents/features/README.md) - 各機能の詳細仕様書管理
+- [仕様書テンプレート](documents/templates/feature-specification-template.md) - 機能仕様書の標準テンプレート
+
+### AI開発者向け
+- [CLAUDE.md](CLAUDE.md) - Claude Code向け開発ガイド
+
+## 開発コマンド
+
+### バックエンド
+```bash
+./gradlew bootRun          # 開発サーバー起動
+./gradlew build            # ビルド
+./gradlew test             # テスト実行
+./gradlew fullCheck        # Lint + テスト + カバレッジ（推奨）
+```
+
+### フロントエンド
+```bash
+pnpm dev                   # 開発サーバー起動
+pnpm build                 # 本番ビルド
+pnpm run lint:all          # Lint実行
+pnpm test                  # テスト実行
+```
+
+詳細は [開発コマンド](documents/development/development-policy.md#開発コマンド) を参照してください。
+
+## テストカバレッジの確認
+
+### バックエンド（JaCoCo）
+
+```bash
+cd backend
+
+# カバレッジレポート生成
+./gradlew testWithCoverage
+
+# レポート確認（HTMLで開く）
+open build/reports/jacoco/test/html/index.html
+
+# カバレッジ閾値チェック（命令80%、分岐75%、クラス90%）
+./gradlew jacocoTestCoverageVerification
+```
+
+**カバレッジ目標**:
+- 命令カバレッジ: 80%以上（必須）
+- 分岐カバレッジ: 75%以上（必須）
+- クラスカバレッジ: 90%以上（必須）
+- Service層: 90%以上（必須）
+
+### フロントエンド（Vitest Coverage v8）
+
+```bash
+cd frontend
+
+# カバレッジレポート生成
+pnpm run test:coverage
+
+# レポート確認（HTMLで開く）
+open coverage/index.html
+
+# カバレッジ付きテスト（Watchモード）
+pnpm run test:coverage:watch
+
+# カバレッジUI表示
+pnpm run test:coverage:ui
+```
+
+**カバレッジ目標**:
+- Lines: 80%以上
+- Functions: 80%以上
+- Branches: 75%以上
+- Statements: 80%以上
+
+## コントリビューション
+
+1. Featureブランチを作成 (`git checkout -b feature/amazing-feature`)
+2. 変更をコミット (`git commit -m 'feat: Add amazing feature'`)
+3. ブランチをPush (`git push origin feature/amazing-feature`)
+4. Pull Requestを作成
+
+コミットメッセージ規約は [ブランチ戦略](documents/development/development-policy.md#3-ブランチ戦略github-flow) を参照してください。
+
+## ライセンス
+
+Copyright (c) 2025 [YOUR_ORGANIZATION]. All rights reserved.
+
+## お問い合わせ
+
+プロジェクトに関するお問い合わせは、GitHubのIssueまたはDiscussionsをご利用ください。

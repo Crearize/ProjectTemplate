@@ -1,0 +1,118 @@
+# [PROJECT_NAME] - Claude Code 開発ガイド
+
+このファイルは、Claude Code が効率的に開発を進めるための初期読み込みファイルです。
+
+## 🚨 最重要ルール（必ず守る）
+
+### Level 1: 絶対に守るルール
+
+1. **作業前にブランチ確認** - `git branch --show-current`で main ブランチでないことを確認
+2. **main ブランチでの作業禁止** - main ブランチの場合は必ず新しいブランチを作成
+3. **Issue 番号必須** - ブランチ名に`[タイプ]/[内容]-[Issue番号]`形式で含める
+4. **新規エラーコードは必ず追記** - `documents/development/error-codes.md`に即座に追記
+5. **DB 設計変更時は必ず反映** - `documents/architecture/database-design.md`に即座に更新
+
+### Level 2: 重要なルール
+
+- コーディング規約に準拠（`documents/development/coding-rules/`参照）
+- テストを必ず実装（単体テスト 80%以上）
+- **バックエンド開発時のLintチェック必須** - `./gradlew check`でCheckstyle/SpotBugs/テストを実行
+- **フルパッケージ名の使用禁止（Java）** - `java.util.Map`や`product.entity.xxx.ClassName`などのフルパッケージ名は使用せず、必ずimport文を追加して短縮名を使用すること
+- ドキュメント駆動開発（仕様書作成 → 実装の順序）
+- **バックエンド開発時の事前確認（必須）**
+  - `product.util`パッケージの既存実装を確認（SecurityUtils等の活用）
+  - AOPによる自動ログ出力を理解（RequestResponseLoggingAspect等）
+  - ExceptionHandlerによる例外管理を活用（ControllerExceptionHandler等）
+  - DRY原則を徹底し、車輪の再発明を避ける
+
+### Level 3: 推奨ルール
+
+- パフォーマンス最適化
+- セキュリティ対策
+- アクセシビリティ対応
+
+## プロジェクト概要
+
+**[PROJECT_NAME]**は、YouTube チャンネル運営者向けの AI 支援 SaaS プラットフォームです。
+
+- **主要機能**: [機能一覧](documents/architecture/feature-list.md)を参照
+- **技術スタック**: [技術スタック](documents/architecture/tech-stack.md)を参照
+- **システム構成**: [システムアーキテクチャ](documents/architecture/system-architecture.md)を参照
+
+### プロジェクト構造
+
+```
+[PROJECT_REPO_NAME]/
+├── backend/          # Spring Bootバックエンド
+├── frontend/         # Next.jsフロントエンド
+├── documents/        # プロジェクトドキュメント
+├── .github/          # GitHub Actions設定
+├── docker-compose.yml
+└── CLAUDE.md        # このファイル
+```
+
+## 作業タイプ別ガイド
+
+### 新機能開発
+
+1. **機能仕様書作成** → `documents/templates/feature-specification-template.md`を参照
+2. **実装** → 仕様書に従ってコーディング規約準拠で実装
+3. **テスト** → 単体テスト 80%以上で実装
+
+### バグ修正
+
+1. **原因調査** → 既存コードとエラーログを確認
+2. **修正実装** → 最小限の変更で修正
+3. **テスト** → 修正箇所と関連機能のテスト
+
+### ドキュメント更新
+
+1. **対象ドキュメント修正** → 直接編集
+2. **関連ドキュメント確認** → 整合性を保つ
+3. **更新漏れチェック** → 必要に応じて他ドキュメントも更新
+
+## 参照ドキュメント
+
+### 必須参照（作業前に必ず確認）
+
+- **開発ガイドライン**: `documents/development/development-policy.md`
+- **コーディング規約**: `documents/development/coding-rules/`
+- **機能仕様書**: `documents/features/[機能名]/specification.md`
+- **簡易チェックリスト**: `documents/development/quick-checklist.md`
+
+### 必要に応じて参照
+
+- **技術スタック**: `documents/architecture/tech-stack.md`
+- **データベース設計**: `documents/architecture/database-design.md`
+- **エラーコード一覧**: `documents/development/error-codes.md`
+- **命名規則集約**: `documents/development/naming-conventions.md`
+- **非同期処理設定**: `backend/src/main/resources/application.yml` (app.async)
+
+## 簡易チェックリスト
+
+### 作業開始前（必須）
+
+- [ ] ブランチ確認（main ではない）
+- [ ] Issue 番号取得済み
+- [ ] 正しいブランチ名で作成済み
+
+### 実装中（重要）
+
+- [ ] コーディング規約準拠
+- [ ] テスト実装（80%以上）
+- [ ] エラーコード追記（新規時）
+
+### 作業完了前（必須）
+
+- [ ] **バックエンド: `./gradlew fullCheck` 実行（Lint + テスト + カバレッジ閾値チェック）**
+  - Checkstyle/SpotBugs + テスト + カバレッジ80%以上必須
+  - または個別に: `./gradlew check && ./gradlew jacocoTestCoverageVerification`
+- [ ] **フロントエンド: `pnpm run lint:all` と `pnpm run build` 実行**
+  - カバレッジ確認: `pnpm run test:coverage`（80%以上推奨）
+- [ ] DB 設計更新（変更時）
+- [ ] 関連ドキュメント整合性確認
+- [ ] PR 作成（closes #[Issue 番号]）
+
+---
+
+**注意**: 詳細な情報は各ドキュメントを参照してください。

@@ -1,0 +1,109 @@
+name: ブランチ名からIssueを自動リンク
+
+on:
+  pull_request:
+    types: [opened]
+
+permissions:
+  contents: read
+  pull-requests: write
+  issues: read
+
+jobs:
+  auto-link-issue:
+    runs-on: ubuntu-latest
+    steps:
+      - name: ブランチ名からIssue番号を抽出
+        id: extract_issue
+        run: |
+          BRANCH_NAME="${{ github.head_ref }}"
+          echo "Branch name: $BRANCH_NAME"
+          
+          # ブランチ名からIssue番号を抽出（feature/description-123, fix/bug-456, feature/auth-123-fix などに対応）
+          # まず標準パターンをチェック: [タイプ]/[説明]-[番号]
+          ISSUE_NUMBER=$(echo "$BRANCH_NAME" | grep -oE -- '-[0-9]+$' | grep -oE '[0-9]+')
+          
+          # 標準パターンにマッチしない場合、より柔軟な抽出を実行（- または / 後の最後の数字）
+          if [[ -z "$ISSUE_NUMBER" ]]; then
+            ISSUE_NUMBER=$(echo "$BRANCH_NAME" | grep -oE '[-/][0-9]+' | grep -oE '[0-9]+' | tail -1)
+          fi
+          
+          if [[ -n "$ISSUE_NUMBER" ]]; then
+            echo "issue_number=$ISSUE_NUMBER" >> $GITHUB_OUTPUT
+            echo "Issue番号を検出: $ISSUE_NUMBER"
+          else
+            echo "ブランチ名からIssue番号が見つかりません"
+            echo "issue_number=" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Issueの存在を確認
+        if: steps.extract_issue.outputs.issue_number != ''
+        id: check_issue
+        run: |
+          ISSUE_NUMBER="${{ steps.extract_issue.outputs.issue_number }}"
+          
+          # Issueが存在するかチェック
+          RESPONSE=$(curl -s -o /dev/null -w "%{http_code}" \
+            -H "Authorization: token ${{ secrets.GITHUB_TOKEN }}" \
+            -H "Accept: application/vnd.github.v3+json" \
+            "https://api.github.com/repos/${{ github.repository }}/issues/$ISSUE_NUMBER")
+          
+          if [[ "$RESPONSE" == "200" ]]; then
+            echo "issue_exists=true" >> $GITHUB_OUTPUT
+            echo "Issue #$ISSUE_NUMBER が存在します"
+          else
+            echo "issue_exists=false" >> $GITHUB_OUTPUT
+            echo "Issue #$ISSUE_NUMBER が存在しません"
+          fi
+
+      - name: PR本文にIssueリンクを追加
+        if: steps.extract_issue.outputs.issue_number != '' && steps.check_issue.outputs.issue_exists == 'true'
+        run: |
+          ISSUE_NUMBER="${{ steps.extract_issue.outputs.issue_number }}"
+          PR_NUMBER="${{ github.event.pull_request.number }}"
+          
+          # 現在のPR本文を取得
+          CURRENT_BODY=$(curl -s \
+            -H "Authorization: token ${{ secrets.GITHUB_TOKEN }}" \
+            -H "Accept: application/vnd.github.v3+json" \
+            "https://api.github.com/repos/${{ github.repository }}/pulls/$PR_NUMBER" \
+            | jq -r '.body // ""')
+          
+          # "Closes #" にすでに番号があるかチェック
+          if echo "$CURRENT_BODY" | grep -q "Closes #$ISSUE_NUMBER"; then
+            echo "Issue #$ISSUE_NUMBER はすでにPR本文にリンク済みです"
+            exit 0
+          fi
+          
+          # "Closes #" を "Closes #ISSUE_NUMBER" に置き換え
+          if echo "$CURRENT_BODY" | grep -q "Closes #$"; then
+            # 空の "Closes #" をIssue番号で置き換え
+            NEW_BODY=$(echo "$CURRENT_BODY" | sed "s/Closes #$/Closes #$ISSUE_NUMBER/")
+          elif echo "$CURRENT_BODY" | grep -q "Closes #[[:space:]]*$"; then
+            # "Closes # " （スペース付き）をIssue番号で置き換え
+            NEW_BODY=$(echo "$CURRENT_BODY" | sed "s/Closes #[[:space:]]*$/Closes #$ISSUE_NUMBER/")
+          else
+            # "Closes #" パターンが見つからない場合はIssueリンクを末尾に追加
+            NEW_BODY="${CURRENT_BODY}"$'\n\n'"## 関連Issue"$'\n'"Closes #${ISSUE_NUMBER}"
+          fi
+          
+          # PR本文を更新
+          curl -s -X PATCH \
+            -H "Authorization: token ${{ secrets.GITHUB_TOKEN }}" \
+            -H "Accept: application/vnd.github.v3+json" \
+            "https://api.github.com/repos/${{ github.repository }}/pulls/$PR_NUMBER" \
+            -d "$(jq -n --arg body "$NEW_BODY" '{body: $body}')"
+          
+          echo "PR #$PR_NUMBER にIssue #$ISSUE_NUMBER へのリンクを追加しました"
+
+      - name: 未存在Issueにコメント
+        if: steps.extract_issue.outputs.issue_number != '' && steps.check_issue.outputs.issue_exists == 'false'
+        run: |
+          ISSUE_NUMBER="${{ steps.extract_issue.outputs.issue_number }}"
+          PR_NUMBER="${{ github.event.pull_request.number }}"
+          
+          curl -s -X POST \
+            -H "Authorization: token ${{ secrets.GITHUB_TOKEN }}" \
+            -H "Accept: application/vnd.github.v3+json" \
+            "https://api.github.com/repos/${{ github.repository }}/issues/$PR_NUMBER/comments" \
+            -d "$(jq -n --arg body "⚠️ ブランチ名から Issue #$ISSUE_NUMBER を検出しましたが、該当するIssueが存在しません。開発ルールに従って、PRを作成する前にIssueを作成してください。" '{body: $body}')"

@@ -1,0 +1,55 @@
+# ==========================================
+# Common - 共通除外設定
+# ==========================================
+
+# Environment variables
+.env
+.env.*
+!.env.example
+!.env.test.example
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# Editor files
+*.swp
+*.swo
+*~
+.idea/
+*.sublime-project
+*.sublime-workspace
+.vscode/
+.cursor/
+.cursorignore
+*.code-workspace
+
+# Storybook build output
+frontend/storybook-static/
+
+# Log files
+*.log
+*-log-*.txt
+logs/
+*.log.*
+
+# ClaudeCode個人設定
+.claude/settings.local.json
+
+# Spring Boot秘密設定ファイル
+backend/src/main/resources/application-secrets.yml
+
+# ローカル専用データベースマイグレーション（テストデータ投入用）
+backend/src/main/resources/db/migration_local_only/
+/test-data/
+
+# テストデータファイル（生成されたSQLファイルとPythonスクリプト）
+backend/src/test/resources/test-data/*.sql
+backend/src/test/resources/test-data/*.py
+backend/bin/test/test-data/*.sql
+
+.serena/*

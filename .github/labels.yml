@@ -1,0 +1,25 @@
+# Label definitions synchronized by workflow .github/workflows/label-sync.yml
+# Run the workflow manually once after merge to create/update labels.
+
+# 作業優先度 (軽量な優先度管理)
+- name: now
+  color: "#d73a4a"
+  description: 今週中に着手する優先度の高いタスク
+- name: next
+  color: "#fbca04"
+  description: 来週以降の候補タスク（次のスプリント対象）
+- name: later
+  color: "#cfd3d7"
+  description: バックログ・将来対応予定・あると良い機能
+
+# 作業タイプ
+- name: feature
+  color: "#0e8a16"
+  description: 新機能追加・既存機能の拡張
+- name: bug
+  color: "#b60205"
+  description: ユーザーに影響するバグ・不具合・デグレ修正
+- name: task
+  color: "#5319e7"
+  description: 機能以外の作業（環境整備・ドキュメント・リファクタリング・雑務）
+
